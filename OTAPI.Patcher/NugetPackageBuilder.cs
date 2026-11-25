@@ -51,7 +51,7 @@ public class NugetPackageBuilder
         _addSteamworksNET = addSteamworksNET;
     }
 
-    public void Build(ModFwModder modder)
+    public void Build(ModFwModder modder, string artifactDirectory)
     {
         var nuspec_xml = File.ReadAllText(NuspecPath);
         nuspec_xml = nuspec_xml.Replace("[INJECT_VERSION]", Common.GetVersion());
@@ -90,15 +90,16 @@ public class NugetPackageBuilder
             var packageBuilder = new NuGet.Packaging.PackageBuilder();
             packageBuilder.Populate(manifest.Metadata);
 
-            var basePath = Path.Combine(AppContext.BaseDirectory, "../../../../");
-            packageBuilder.AddFiles(basePath, "COPYING.txt", "COPYING.txt");
+            packageBuilder.AddFiles(artifactDirectory, "COPYING.txt", "COPYING.txt");
 
             foreach (var platform in platforms)
             {
                 var dest = Path.Combine("lib", platform);
-                packageBuilder.AddFiles(AppContext.BaseDirectory, "OTAPI.dll", dest);
-                packageBuilder.AddFiles(AppContext.BaseDirectory, "OTAPI.Runtime.dll", dest);
+                packageBuilder.AddFiles(artifactDirectory, "*.dll", dest);
             }
+
+            if (Directory.Exists(Path.Combine(artifactDirectory, "runtimes")))
+                packageBuilder.AddFiles(artifactDirectory, "runtimes/**/*", "runtimes");
 
             var output = Path.Combine(AppContext.BaseDirectory, PackageName);
 

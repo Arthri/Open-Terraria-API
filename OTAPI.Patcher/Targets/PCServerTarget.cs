@@ -230,8 +230,12 @@ public class PCServerTarget : IServerPatchTarget
                             mm.ModContext = new("OTAPI.Runtime"); // done with the context. they will be triggered again by runtime hooks if not for this
                             mm.CreateRuntimeHooks(otapiRuntimeDllDestination);
 
+                            this.WriteCIArtifacts(ArtifactName);
+                            if (FileResolver is PCFileResolver && mm.Module.AssemblyReferences.Any(r => r.Name == "OpenNAT"))
+                                CopyNetworkingLibraries(vanillaDllPath, ArtifactName);
+
                             Console.WriteLine("[OTAPI] Building NuGet package...");
-                            NugetPackager.Build(mm);
+                            NugetPackager.Build(mm, ArtifactName);
                         }
                     }
                     return EApplyResult.Continue;
@@ -250,10 +254,27 @@ public class PCServerTarget : IServerPatchTarget
         Console.WriteLine("[OTAPI] Building markdown documentation...");
         MarkdownDocumentor.Write();
 
-        Console.WriteLine("[OTAPI] Building artifacts...");
-        this.WriteCIArtifacts(ArtifactName);
-
         Console.WriteLine("Patching has completed.");
+    }
+
+    private static void CopyNetworkingLibraries(string serverExe, string output)
+    {
+        var windows = Path.GetDirectoryName(serverExe)!;
+        var distribution = Path.GetDirectoryName(windows)!;
+        var linux = Path.Combine(distribution, "Linux", "lib64");
+        var mac = Path.Combine(distribution, "Mac", "Terraria Server.app", "Contents", "MacOS", "osx");
+
+        File.Copy(Path.Combine(windows, "OpenNAT.dll"), Path.Combine(output, "OpenNAT.dll"));
+        CopyNative("win-x86", windows, "GNS_Wrapper.dll", "steamnetworkingsockets.dll");
+        CopyNative("linux-x64", linux, "libGNS_Wrapper.so", "libprotobuf.so.3.15.3.0", "libssl.so.1.1", "libcrypto.so.1.1");
+        CopyNative("osx", mac, "libGNS_Wrapper.dylib");
+
+        void CopyNative(string rid, string source, params string[] files)
+        {
+            var destination = Directory.CreateDirectory(Path.Combine(output, "runtimes", rid, "native"));
+            foreach (var file in files)
+                File.Copy(Path.Combine(source, file), Path.Combine(destination.FullName, file));
+        }
     }
 
     private static int ClearInvalidGeneratedHookParameterDefaults(ModFwModder modder)

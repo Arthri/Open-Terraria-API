@@ -51,6 +51,17 @@
 		<ProjectReference Include="../examples/RuntimeExample.Server/RuntimeExample.Server.csproj" />
 	</ItemGroup>
 
+	<PropertyGroup>
+		<PCServerArtifact>../OTAPI.Patcher/bin/$(Configuration)/$(TargetFramework)/artifact-pc</PCServerArtifact>
+		<ServerRuntimeIdentifier>$(RuntimeIdentifier)</ServerRuntimeIdentifier>
+		<ServerRuntimeIdentifier Condition="'$(ServerRuntimeIdentifier)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</ServerRuntimeIdentifier>
+		<ServerRuntimeIdentifier Condition="$(ServerRuntimeIdentifier.StartsWith('osx-'))">osx</ServerRuntimeIdentifier>
+	</PropertyGroup>
+	<ItemGroup Condition="Exists('$(PCServerArtifact)/OpenNAT.dll')">
+		<Reference Include="OpenNAT" HintPath="$(PCServerArtifact)/OpenNAT.dll" />
+		<None Include="$(PCServerArtifact)/runtimes/$(ServerRuntimeIdentifier)/native/*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
 	<ItemGroup Condition="Exists('../OTAPI.Patcher/bin/$(Configuration)/$(TargetFramework)/tModLoader')">
 		<Content Include="../OTAPI.Patcher/bin/$(Configuration)/$(TargetFramework)/tModLoader/**/*.*">
 			<Link>tModLoader\%(RecursiveDir)%(Filename)%(Extension)</Link>

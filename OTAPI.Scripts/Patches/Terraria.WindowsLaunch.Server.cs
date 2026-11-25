@@ -38,6 +38,7 @@ namespace Terraria
             return false;
         }
 
+#if TerrariaServer_1460_OrAbove
         public static extern void orig_Preload(string nativeLibName);
         public static void Preload(string nativeLibName)
         {
@@ -46,6 +47,7 @@ namespace Terraria
                 orig_Preload(nativeLibName);
             }
         }
+#endif
 
         ///// <summary>
         ///// Allows consumers to override the clrjit resolution (if applied)
