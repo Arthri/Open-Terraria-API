@@ -28,7 +28,7 @@
     </description>
     <summary>Open Terraria API [INJECT_VERSION] for Terraria 1.4.6.2[INJECT_GIT_HASH]</summary>
     <releaseNotes>
-      Update the dedicated server to Terraria 1.4.6.2 (protocol 329) and include its networking libraries.
+      Restore the player announcement hook for Terraria 1.4.6.2 so plugins can control join and leave messages.
     </releaseNotes>
     <copyright>Copyright 2016-[INJECT_YEAR]</copyright>
     <tags>Terraria,OTAPI</tags>
