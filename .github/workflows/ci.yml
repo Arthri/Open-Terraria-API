@@ -26,11 +26,8 @@ jobs:
           {
             name: Ubuntu,
             runs-on: ubuntu-latest,
-          },
-          {
-            name: MacOS,
-            runs-on: macos-latest,
           }
+          # macos-latest is paused while GitHub's hosted arm64 runners are at capacity.
         ]
         profile: [
           {
